@@ -25,6 +25,11 @@ vim.opt.shiftwidth = 2        -- Number of spaces for auto-indent
 vim.opt.softtabstop = 2       -- Number of spaces for <Tab> key
 vim.opt.smartindent = true    -- Smart auto-indenting
 
+-- Report the current file as the terminal title; tmux shows it in the
+-- window list (see automatic-rename-format in .tmux.conf).
+vim.opt.title = true
+vim.opt.titlestring = [[nvim%{expand('%:t') == '' ? '' : ' ' . expand('%:t')}]]
+
 -- Use system clipboard for yank/paste
 vim.opt.clipboard = "unnamedplus"
 
