@@ -33,7 +33,7 @@ keybind = cmd+plus=increase_font_size:1
 keybind = cmd+minus=decrease_font_size:1
 
 # Workspace integration
-working-directory = $HOME/workspace
+working-directory = ~/workspace
 window-width = 120
 window-height = 40
 
