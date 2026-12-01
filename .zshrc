@@ -38,3 +38,7 @@ command -v zoxide >/dev/null && eval "$(zoxide init zsh)"
 # --disable-ai: atuin's `?` AI mode sends prompts to the hosted Atuin Hub, so
 # keep it off. Older atuin versions don't know the flag; fall back to plain init.
 command -v atuin >/dev/null && eval "$(atuin init zsh --disable-ai 2>/dev/null || atuin init zsh)"
+
+# A verse from the Dhammapada at the top of each new shell; -q leaves off the
+# translator credit. From my Homebrew tap, see dependencies.sh.
+command -v display-dhammapada >/dev/null && display-dhammapada -q
