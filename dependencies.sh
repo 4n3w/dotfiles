@@ -20,3 +20,6 @@ brew install hashicorp/tap/terraform
 
 # Used by the otp script
 brew install oath-toolkit  # provides oathtool
+
+# Dhammapada verses; packaged in my own tap (github.com/4n3w/homebrew-tap)
+brew install 4n3w/tap/display-dhammapada
