@@ -47,6 +47,12 @@ declare -a COMMON_CONFIG_DIRS=(
     # File-level, like foot below: ~/.config/ghostty can hold local leftovers
     # (Ghostty's own .bak files), which would block linking the whole directory.
     ".config/ghostty/config"
+    # File-level too: btop creates ~/.config/btop/themes itself on first run, and
+    # it rewrites the btop.conf next to it, so that stays a local file. Pick the
+    # theme once per machine in btop's options menu.
+    ".config/btop/themes/rose-pine.theme"
+    ".config/btop/themes/rose-pine-moon.theme"
+    ".config/btop/themes/rose-pine-dawn.theme"
 )
 
 declare -a MACOS_CONFIG_DIRS=(
