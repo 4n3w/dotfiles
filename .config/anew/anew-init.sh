@@ -65,6 +65,16 @@ cd() {
     done
 }
 
+# y: yazi's shell wrapper, verbatim from its quick-start docs. Browse with yazi;
+# when you quit, the shell stays in the directory you ended up in.
+function y() {
+	local tmp cwd; tmp="$(mktemp -t "yazi-cwd.XXXXXX")"
+	command yazi "$@" --cwd-file="$tmp"
+	IFS= read -r -d '' cwd < "$tmp"
+	[ "$cwd" != "$PWD" ] && [ -d "$cwd" ] && builtin cd -- "$cwd" || builtin true
+	command rm -f -- "$tmp"
+}
+
 gcm() {
     git status --short
     echo ''
