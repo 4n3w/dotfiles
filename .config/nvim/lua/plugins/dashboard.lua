@@ -19,7 +19,7 @@ return {
         dashboard.button("w", " 󰈞 [find file workspace] ", ":cd $HOME/workspace | Telescope find_files<CR>"),
 	dashboard.button("p", " 󰉋 Open Project ", ":lua require('telescope.builtin').find_files({prompt_title='Open Project', finder=require('telescope.finders').new_oneshot_job({'find', vim.fn.expand('~/workspace'), '-type', 'd', '-maxdepth', '2', '-not', '-path', '*/.*'}, {entry_maker=function(entry) return {value=entry, display=vim.fn.fnamemodify(entry, ':t')..' ('..entry..')', ordinal=entry} end}), attach_mappings=function(prompt_bufnr, map) require('telescope.actions').select_default:replace(function() local selection=require('telescope.actions.state').get_selected_entry(); require('telescope.actions').close(prompt_bufnr); for _, buf in ipairs(vim.api.nvim_list_bufs()) do if vim.api.nvim_buf_get_option(buf, 'filetype')=='alpha' then vim.api.nvim_buf_delete(buf, {force=true}) end end; vim.cmd('cd '..vim.fn.fnameescape(selection.value)); vim.cmd('%bdelete'); vim.cmd('NvimTreeOpen'); vim.cmd('NvimTreeFocus'); print('Opened project: '..selection.value) end); return true end})<CR>"),
         dashboard.button("r", " 󰈙 [recent] ", ":Telescope oldfiles<CR>"),
-        dashboard.button("h", " 󰻠 [htop] ", ":split | terminal htop<CR>"),
+        dashboard.button("h", " 󰻠 [btop] ", ":split | terminal btop<CR>"),
 	dashboard.button("t", " 󰞷 [terminal] ", ":split | resize 10 | terminal<CR>"),
         dashboard.button("s", " ⚙ [settings] ", ":e ~/.config/nvim/init.lua<CR>"),
         dashboard.button("q", " 󰈆 [exit]", ":qa<CR>"),
@@ -30,28 +30,28 @@ return {
         local oldfiles = {}
         local oldfiles_list = vim.v.oldfiles or {}
         local count = 0
-        
+
         for _, file in ipairs(oldfiles_list) do
           if count >= 5 then break end
-          
+
           if file and vim.fn.filereadable(file) == 1 then
             local filename = vim.fn.fnamemodify(file, ':t')
             local filepath = vim.fn.fnamemodify(file, ':~:h')
-            if filepath == vim.fn.expand('~') then 
-              filepath = '~' 
-            else 
+            if filepath == vim.fn.expand('~') then
+              filepath = '~'
+            else
               filepath = vim.fn.fnamemodify(filepath, ':~')
             end
-            
+
             table.insert(oldfiles, dashboard.button(
-              tostring(count), 
+              tostring(count),
               "  " .. filename .. "  " .. filepath .. " ",
               ":e " .. vim.fn.fnameescape(file) .. "<CR>"
             ))
             count = count + 1
           end
         end
-        
+
         return oldfiles
       end
 
@@ -86,7 +86,7 @@ return {
       vim.api.nvim_set_hl(0, "AlphaShortcut", { fg = "#f6c177", bg = "#c4a7e7", bold = true })
       vim.api.nvim_set_hl(0, "AlphaFooter", { fg = "#9ccfd8", italic = true })  -- Rose Pine foam, italic
 
-      
+
       -- Apply colors
       dashboard.section.buttons.opts = {
         hl = "AlphaButtons",
