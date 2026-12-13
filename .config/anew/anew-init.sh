@@ -165,6 +165,29 @@ set-hostname() {
   fi
 }
 
+# mosh into a host and land in its "main" tmux session (created if missing).
+# mosh keeps the connection alive across sleep and network changes, but it has
+# no scrollback of its own and a dropped client leaves the shell orphaned, so
+# tmux on the far end covers both. Extra arguments go to mosh: msh --ssh="ssh -p 2222" host
+msh() {
+  if [[ $# -eq 0 ]]; then
+    echo "Usage: msh [mosh options] <host>"
+    return 1
+  fi
+
+  # Remote hosts rarely have Ghostty's terminfo entry, and tmux refuses to
+  # start without one. Ghostty's ssh integration only covers plain ssh.
+  local term="$TERM"
+  [[ "$term" == "xterm-ghostty" ]] && term="xterm-256color"
+
+  # sshd runs remote commands with a bare PATH, which on a Mac leaves out
+  # Homebrew, so neither mosh-server nor tmux would be found. The single quotes
+  # keep $PATH for the remote shell to expand. Harmless on Linux hosts.
+  local server='PATH="/opt/homebrew/bin:/usr/local/bin:$PATH" mosh-server'
+
+  TERM="$term" mosh --server="$server" "$@" -- tmux new-session -A -s main
+}
+
 fix_mosh_server() {
   local fw='/usr/libexec/ApplicationFirewall/socketfilterfw'
   local mosh_sym="$(which mosh-server)"

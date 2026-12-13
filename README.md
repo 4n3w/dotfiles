@@ -94,6 +94,21 @@ theme list
 theme current
 ```
 
+### `msh`
+
+A shell function (in `anew-init.sh`) for remote sessions that survive laptop
+sleep and network changes. It connects with mosh and attaches to the host's
+`main` tmux session, creating it if needed.
+
+```bash
+msh kpi04.local
+```
+
+The remote host needs `mosh` and `tmux` installed, and UDP ports 60000-61000
+reachable from the client. A Mac acting as the server also needs Remote Login
+turned on, and `mosh-server` allowed through the firewall: run
+`fix_mosh_server` there, and again after Homebrew upgrades mosh.
+
 ## Machine-local settings
 
 Secrets and anything specific to one machine go in `~/.zshrc.local`, which
