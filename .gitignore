@@ -1,2 +1,5 @@
 # Machine-local secrets; see the sourcing clause in .zshrc.
 .zshrc.local
+
+# macOS Finder metadata
+.DS_Store
