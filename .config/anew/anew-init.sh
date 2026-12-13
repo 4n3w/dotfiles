@@ -54,16 +54,32 @@ gcm-() {
   fi
 }
 
-cd() {
+# cdr DIR: cd to DIR, then keep descending while the directory holds a single
+# entry that is a directory (src/main/java/...). Opt-in on purpose: it used to
+# override cd, so it ran on every cd, in agent shells too, and while ls was
+# aliased to eza it could hang there (eza reads paths from a non-tty stdin when
+# given none). Pure zsh; stops at symlink cycles and at directories it can't enter.
+cdr() {
     builtin cd "$@" || return
+    emulate -L zsh                       # plain zsh semantics, whatever the shell's options
+    [[ ${argv[-1]} == ..* ]] && return   # going up (.., -P .., -- ..): don't bounce back down
 
-    [[ "$1" =~ "^\\.\\." ]] && return
-
-    while [[ $(ls -A | wc -l) -eq 1 ]] && [[ -d "$(ls -A)" ]]; do
-        builtin cd "$(ls -A)"
-        echo "→ $(pwd)"
+    local -a entries
+    local -A seen
+    seen[${PWD:A}]=1
+    while entries=( *(DN) ); (( $#entries == 1 )) && [[ -d $entries[1] && -x $entries[1] ]]; do
+        [[ -n ${seen[${entries[1]:A}]} ]] && break   # symlink cycle
+        builtin cd -- ./$entries[1] || break   # ./ keeps CDPATH, - and +N out of it
+        seen[${PWD:A}]=1
+        print -r -- "→ $PWD"
     done
 }
+
+# zsh ships a cdr of its own (recent directories), and compinit points Tab for
+# that name at zsh's _cdr, which runs cdr -l and so completes nothing here.
+# Complete like cd instead. This needs compinit to have run already, as SDKMAN
+# does before .zshrc sources this file; a compinit run later would undo it.
+(( ${+functions[compdef]} )) && compdef _cd cdr
 
 # y: yazi's shell wrapper, verbatim from its quick-start docs. Browse with yazi;
 # when you quit, the shell stays in the directory you ended up in.
