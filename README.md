@@ -24,6 +24,17 @@ re-run:
 
 Open `nvim` once afterwards so lazy.nvim can install the plugins.
 
+### Servers
+
+```bash
+./install.sh --server
+```
+
+This links only what is useful over SSH: `.zshrc`, `.config/anew`, `.tmux.conf`,
+`.vimrc`, `.config/nvim`, `.config/starship.toml` and the btop themes. It leaves
+out desktop and terminal-app configs, atuin, and the scripts in `~/bin`. Aliases
+for tools such as `eza` and `btop` are defined only where the tool is installed.
+
 ## What's here
 
 ### Everywhere
@@ -114,6 +125,9 @@ turned on, and `mosh-server` allowed through the firewall: run
 Secrets and anything specific to one machine go in `~/.zshrc.local`, which
 `.zshrc` sources if it exists and which is ignored by git. Never put
 credentials in this repo.
+
+`~/.tmux.conf.local` does the same for tmux. It is read last, so it can override
+anything in `.tmux.conf`.
 
 Sway works the same way: machine-specific `output` and `input` settings are
 dropped into `~/.config/sway/config.d/` rather than edited into the base

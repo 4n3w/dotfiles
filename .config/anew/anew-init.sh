@@ -1,6 +1,6 @@
 export GPG_TTY=$(tty)
 export XDG_CONFIG_HOME="$HOME/.config"
-export EDITOR=nvim
+command -v nvim >/dev/null && export EDITOR=nvim
 
 # Rose Pine colours for fzf: the main variant from github.com/rose-pine/fzf
 # (dist/rose-pine.sh).
@@ -13,8 +13,6 @@ export FZF_DEFAULT_OPTS="
 
 alias k=kubectl
 alias t=tanzu
-alias vi=nvim
-alias vim=nvim
 alias python=python3
 alias pip=pip3
 
@@ -27,15 +25,28 @@ alias tf='terraform'
 alias tiru='terraform init --reconfigure --upgrade'
 alias tp='terraform plan'
 alias ta='terraform apply'
-alias batl='bat --paging=never'  # no pager for shorties
-alias batless='bat'  # with pager
-alias batp='bat -p'  # plain, no decorations
-alias ll='eza -lh --icons'
-alias la='eza -lah --icons'
-alias lt='eza --tree --icons'
-alias top='btop'
-alias df='duf'
 alias zz='z -'
+
+# Replacements, only where the tool is installed: a server may lack some.
+if command -v nvim >/dev/null; then
+    alias vi=nvim
+    alias vim=nvim
+fi
+if command -v bat >/dev/null; then
+    alias batl='bat --paging=never'  # no pager for shorties
+    alias batless='bat'  # with pager
+    alias batp='bat -p'  # plain, no decorations
+fi
+if command -v eza >/dev/null; then
+    alias ll='eza -lh --icons'
+    alias la='eza -lah --icons'
+    alias lt='eza --tree --icons'
+else
+    alias ll='ls -lh'
+    alias la='ls -lah'
+fi
+command -v btop >/dev/null && alias top='btop'
+command -v duf >/dev/null && alias df='duf'
 
 
 gd() {

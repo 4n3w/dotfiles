@@ -39,20 +39,26 @@ declare -a LINUX_FILES=(
     ".Xresources-theme-rose-pine"
 )
 
+# Linked everywhere, --server included.
 declare -a COMMON_CONFIG_DIRS=(
-    ".config/atuin"
     ".config/nvim"
     ".config/starship.toml"
     ".config/anew"
-    # File-level, like foot below: ~/.config/ghostty can hold local leftovers
-    # (Ghostty's own .bak files), which would block linking the whole directory.
-    ".config/ghostty/config"
-    # File-level too: btop creates ~/.config/btop/themes itself on first run, and
+    # File-level, like foot below: btop creates ~/.config/btop/themes itself on first run, and
     # it rewrites the btop.conf next to it, so that stays a local file. Pick the
     # theme once per machine in btop's options menu.
     ".config/btop/themes/rose-pine.theme"
     ".config/btop/themes/rose-pine-moon.theme"
     ".config/btop/themes/rose-pine-dawn.theme"
+)
+
+# Linked on macOS and Linux desktops, but not with --server.
+declare -a DESKTOP_CONFIG_DIRS=(
+    # Left off servers: it syncs shell history between machines.
+    ".config/atuin"
+    # File-level, like foot below: ~/.config/ghostty can hold local leftovers
+    # (Ghostty's own .bak files), which would block linking the whole directory.
+    ".config/ghostty/config"
 )
 
 declare -a MACOS_CONFIG_DIRS=(
@@ -166,6 +172,7 @@ install_config_dir() {
     create_symlink "$source" "$target"
 }
 
+# Takes a profile: macos, linux, or server (either OS without the desktop parts).
 install_dotfiles() {
     local os_type="$1"
     local -a files_to_link=()
@@ -192,10 +199,10 @@ install_dotfiles() {
     
     case "$os_type" in
         "macos")
-            configs_to_link+=("${MACOS_CONFIG_DIRS[@]}")
+            configs_to_link+=("${DESKTOP_CONFIG_DIRS[@]}" "${MACOS_CONFIG_DIRS[@]}")
             ;;
         "linux")
-            configs_to_link+=("${LINUX_CONFIG_DIRS[@]}")
+            configs_to_link+=("${DESKTOP_CONFIG_DIRS[@]}" "${LINUX_CONFIG_DIRS[@]}")
             ;;
     esac
     
@@ -234,27 +241,29 @@ install_dotfiles() {
         fi
     done
     
-    echo
-    print_status "info" "Installing executable scripts to ~/bin..."
-    echo
-    
-    mkdir -p "$HOME/bin"
-    
-    # Install executable scripts
-    for script in "${EXECUTABLE_FILES[@]}"; do
-        local source="$DOTFILES_DIR/$script"
-        local target="$HOME/bin/$script"
-        
-        if [[ -f "$source" ]]; then
-            if create_symlink "$source" "$target" "true"; then
-                created=$((created + 1))
+    # Both scripts need a desktop: otp uses the macOS Keychain, theme X resources.
+    if [[ "$os_type" != "server" ]]; then
+        echo
+        print_status "info" "Installing executable scripts to ~/bin..."
+        echo
+
+        mkdir -p "$HOME/bin"
+
+        for script in "${EXECUTABLE_FILES[@]}"; do
+            local source="$DOTFILES_DIR/$script"
+            local target="$HOME/bin/$script"
+
+            if [[ -f "$source" ]]; then
+                if create_symlink "$source" "$target" "true"; then
+                    created=$((created + 1))
+                else
+                    skipped=$((skipped + 1))
+                fi
             else
-                skipped=$((skipped + 1))
+                print_status "error" "Source script not found: $source"
             fi
-        else
-            print_status "error" "Source script not found: $source"
-        fi
-    done
+        done
+    fi
     
     echo
     echo "Summary:"
@@ -286,7 +295,7 @@ install_dotfiles() {
         fi
     fi
     
-    if [[ ! "$PATH" =~ $HOME/bin ]]; then
+    if [[ "$os_type" != "server" && ! "$PATH" =~ $HOME/bin ]]; then
         echo
         print_status "info" "Add ~/bin to your PATH to use installed scripts:"
         print_status "info" "export PATH=\"\$HOME/bin:\$PATH\""
@@ -343,7 +352,24 @@ install_gpg_agent_service() {
     fi
 }
 
+usage() {
+    echo "Usage: ./install.sh [--server]"
+    echo
+    echo "  --server  Only what is useful over SSH: zsh, tmux, vim, Neovim, the"
+    echo "            prompt and btop themes. No desktop or terminal-app configs."
+}
+
 main() {
+    local server=false
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+            --server) server=true ;;
+            -h|--help) usage; exit 0 ;;
+            *) usage >&2; exit 2 ;;
+        esac
+        shift
+    done
+
     echo "Dotfiles Installer"
     echo "=================="
     
@@ -358,6 +384,11 @@ main() {
     print_status "info" "Detected OS: $os_type"
     print_status "info" "Dotfiles directory: $DOTFILES_DIR"
     
+    if [[ "$server" == "true" ]]; then
+        install_dotfiles "server"
+        return
+    fi
+
     install_dotfiles "$os_type"
 
     if [[ "$os_type" == "macos" ]]; then

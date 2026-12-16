@@ -20,6 +20,19 @@ fi
 export SDKMAN_DIR="$HOME/.sdkman"
 [[ -s "$SDKMAN_DIR/bin/sdkman-init.sh" ]] && source "$SDKMAN_DIR/bin/sdkman-init.sh"
 
+# macOS sets these in /etc/zshrc. Debian doesn't, and zsh then saves no history.
+if [[ -z "$HISTFILE" ]]; then
+    HISTFILE="$HOME/.zsh_history"
+    HISTSIZE=10000
+    SAVEHIST=10000
+fi
+
+# Completion. SDKMAN already sets it up where it's installed. Before anew-init.sh,
+# which registers a completion of its own.
+if (( ! $+functions[compdef] )); then
+    autoload -Uz compinit && compinit -i
+fi
+
 # Aliases, functions, env
 [[ -f "$HOME/.config/anew/anew-init.sh" ]] && source "$HOME/.config/anew/anew-init.sh"
 

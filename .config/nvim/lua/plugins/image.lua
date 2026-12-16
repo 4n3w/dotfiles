@@ -1,6 +1,11 @@
 return {
   {
     "3rd/image.nvim",
+    -- Needs ImageMagick, which servers don't have. cond rather than enabled, so
+    -- that lazy-lock.json keeps its entry there.
+    cond = function()
+      return vim.fn.executable("magick") == 1
+    end,
     dependencies = {
       "leafo/magick", -- Lua ImageMagick bindings
     },
